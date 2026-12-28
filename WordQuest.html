@@ -114,9 +114,9 @@ button{font-family:inherit;cursor:pointer;border:none;outline:none}
 .theme-card .ico{font-size:30px;display:block;margin-bottom:6px}
 .theme-card.sel{border-color:var(--accent);background:#eef2ff}
 .skin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:10px 0 14px}
-.skin-card{border:3px solid transparent;border-radius:14px;padding:9px 4px;text-align:center;background:#f8fafc;cursor:pointer;transition:transform .12s,background .12s}
+.skin-card{border:3px solid transparent;border-radius:14px;padding:2px 1px 5px;min-width:0;text-align:center;background:#f8fafc;cursor:pointer;transition:transform .12s,background .12s}
 .skin-card:hover{transform:translateY(-2px);background:#f1f5f9}
-.skin-card .ico{font-size:26px;display:block;line-height:1.2}
+.skin-card canvas{display:block;width:min(100%,80px);height:auto;margin:auto;border-radius:12px;mix-blend-mode:multiply}
 .skin-card .nm{font-size:12px;font-weight:700;display:block;margin-top:3px}
 .skin-card .tag{font-size:10px;color:#64748b;display:block;margin-top:2px}
 .skin-card.sel{border-color:var(--accent);background:#eef2ff}
@@ -160,7 +160,7 @@ textarea#pasteArea{width:100%;height:80px;border-radius:12px;border:1px solid #c
   #minimap{width:96px;height:96px}
   #pauseBtn{top:calc(112px + env(safe-area-inset-top))}
   .theme-grid{grid-template-columns:repeat(2,1fr)}
-  .skin-grid{grid-template-columns:repeat(3,1fr)}
+  .skin-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
   #hintBar{font-size:12px;bottom:calc(10px + env(safe-area-inset-bottom))}
   .key{min-width:28px;height:40px;font-size:15px}
 }
@@ -223,7 +223,7 @@ button:focus-visible{outline:3px solid #ee8e00;outline-offset:3px}
 .btn.ghost{box-shadow:0 3px 0 #d4dfdd;border:1px solid #dae7e4}
 .btn.green{background:linear-gradient(#0aa982,#03846d)}
 .btn.gold{color:#533609;background:linear-gradient(#ffde65,#ffb440);box-shadow:0 3px #ce8126}
-#menuScreen{background:linear-gradient(90deg,#15465e31,transparent 66%),linear-gradient(0deg,#102f472e,transparent 23%);backdrop-filter:none}
+#menuScreen{touch-action:none;cursor:grab;background:linear-gradient(90deg,#15465e31,transparent 66%),linear-gradient(0deg,#102f472e,transparent 23%);backdrop-filter:none}
 #menuScreen svg{width:1.38em;height:1.38em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #menuScreen button{font-weight:800;display:flex;gap:9px;align-items:center;justify-content:center;transition:transform .15s,filter .15s}
 #menuScreen button:active{transform:translateY(3px)}
@@ -488,6 +488,7 @@ button:focus-visible{outline:3px solid #ee8e00;outline-offset:3px}
         ③ 发音挑战：听示范后跟读，按识别结果与目标词的匹配程度评星。连续两次未达二星可改练听音选义或录音自评。无法自动识别时，在本机录音、回听后自评。请用 HTTPS 打开并允许麦克风。<br>
         <b>计分：</b>答对 +10，答错 −5；连击 ≥3 得分 ×1.5；限时内快速完成 +5。答错消耗能量，能量耗尽可无惩罚重玩。<br>
         <b>错词本：</b>答错/未满分的词自动进入错词本，连续答对 2 次移出；主菜单可「错词重练」。<br>
+        <b>装扮</b>　主页用左右箭头换装，拖动角色可转身查看。<br>
         <b>操作：</b>PC — WASD/方向键移动，鼠标拖动转视角，滚轮缩放，E 或点击词灵挑战，1–4 选选项。手机 — 左侧摇杆移动，右侧滑动转视角，点按词灵或「挑战!」按钮。<br>
         <b>评级：</b>Boss 战 0 失误 ⭐⭐⭐，≤2 失误 ⭐⭐，其余 ⭐。
       </div>
@@ -1671,27 +1672,6 @@ function buildExplorer(g){
     g.userData.limbs.push({s,leg,shin,arm});
   }
 }
-// 原装扮共享的肩、髋关节；短腿从脚掌滚动过渡到抬脚。
-function animalLimbs(g,color,feet=color,wide=false){
-  for(const s of [-1,1]){
-    const leg=joint(g,s*(wide?0.32:0.211),0.491,0.021);
-    oval(leg,color,0,-0.171,0,0.147,0.224,0.158);
-    oval(leg,feet,0,-0.371,0.099,wide?0.22:0.166,0.12,0.257);
-    const arm=joint(g,s*(wide?0.676:0.376),wide?1.18:1.26,0.013);
-    oval(arm,color,s*0.048,-0.148,0.094,wide?0.163:0.128,wide?0.192:0.267,0.134,s*0.285).rotation.x=-0.47;
-    batchFigure(leg);batchFigure(arm);
-    g.userData.limbs.push({s,leg,arm});
-  }
-}
-function fourLegs(g,color,z){
-  for(const s of [-1,1])for(const dir of [-1,1]){
-    const leg=joint(g,s*0.248,0.64,dir*z);
-    oval(leg,color,0,-0.229,0,0.135,0.365,0.143);
-    oval(leg,color,0,-0.535,0.032,0.149,0.105,0.176);
-    batchFigure(leg);
-    g.userData.limbs.push({s:s*dir,leg});
-  }
-}
 // 脚掌独立于腿的摆角，支撑相贴住坡面，摆动相只抬起一侧（四足为一条对角线）。
 function plantedLeg(g,s,x,z,hip,r,color){
   const leg=joint(g,x,hip,z);
@@ -1713,126 +1693,645 @@ function stepFeet(g,swing,lift){
     leg.scale.y=Math.hypot(dy,swing)/2+r*0.59;
   }
 }
-function buildPikachu(g){
-  const yellow=0xffcc19,ink=0x302329,brown=0x89442c;
-  const body=joint(g,0,0.675,-0.06),head=joint(body,0,0.405,0.635);
-  oval(body,yellow,0,0,0,0.472,0.448,0.811);
-  // 两道顺着背部曲面的毛色条纹。
-  for(const z of [-0.47,-0.234]){
-    const arc=[];
-    for(let i=-6;i<=6;i++){
-      const a=i*0.179,k=Math.sqrt(1-(z/0.811)**2);
-      arc.push(new THREE.Vector3(Math.sin(a)*0.451*k,Math.cos(a)*0.432*k,z));
+function sculptCurve(g,color,points,radii,sides=9){
+  const path=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+  const segments=points.length*(simpleLandscape()?3:4);
+  const tube=new THREE.TubeGeometry(path,segments,1,sides,false);
+  const p=tube.attributes.position,n=tube.attributes.normal;
+  for(let i=0;i<=segments;i++){
+    const u=i/segments*(radii.length-1),k=Math.min(radii.length-2,Math.floor(u));
+    const dr=radii[k]+(radii[k+1]-radii[k])*(u-k)-1;
+    for(let j=0;j<=sides;j++){
+      const v=i*(sides+1)+j;
+      p.setXYZ(v,p.getX(v)+n.getX(v)*dr,p.getY(v)+n.getY(v)*dr,p.getZ(v)+n.getZ(v)*dr);
     }
-    addP(body,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arc),12,0.06,7),brown);
   }
-  const face=addP(head,new THREE.SphereGeometry(1,24,16),yellow);
-  const p=face.geometry.attributes.position;
+  return addP(g,tube,color);
+}
+function brightEye(parent,x,y,z,angle,w,h,wide){
+  const eye=joint(parent,x,y,z);
+  eye.rotation.y=angle;eye.rotation.x=-0.07;
+  const lens=(c,dx,dy,dz,a,b,d)=>addP(eye,new THREE.SphereGeometry(1,18,12),c,dx,dy,dz,0,0,0,a,b,d);
+  lens(0xfffdfa,0,0,0,w,h,0.085);
+  lens(0x123354,0,0,0.019,w*0.89,h*0.92,0.087);
+  lens(wide?0x13bace:0x147c99,0,-0.022,0.034,w*0.807,h*0.78,0.085);
+  lens(0x111930,0,0.012,0.061,w*(wide?0.66:0.72),h*0.709,0.076);
+  oval(eye,0xf6ffff,-w*0.22,h*0.36,0.13,w*0.30,h*0.26,0.018);
+  oval(eye,0xbbf7ff,w*0.32,-h*0.36,0.116,w*0.108,h*0.106,0.009);
+  batchFigure(eye);
+  return eye;
+}
+function buildCharmander(g){
+  const orange=0xff913e,ink=0x672a25,cream=0xffdf91;
+  const body=joint(g,0,0.846,0),head=joint(body,0,0.898,0.04);
+  const pear=addP(body,new THREE.SphereGeometry(1,22,15),orange);
+  const verts=pear.geometry.attributes.position;
+  for(let i=0;i<verts.count;i++){
+    const v=verts.getY(i),r=1-0.25*v;
+    verts.setXYZ(i,verts.getX(i)*0.469*r,0.686*v,verts.getZ(i)*0.442*r);
+  }
+  pear.geometry.computeVertexNormals();
+  // 腹部浅色斑沿躯干曲面铺开，避免两个椭球相交时出现锯齿。
+  const belly=new THREE.RingGeometry(0.001,1,32,8);
+  const bp=belly.attributes.position;
+  for(let i=0;i<bp.count;i++){
+    const u=bp.getX(i)*0.685,v=bp.getY(i)*0.764-0.092,r=1-0.25*v;
+    bp.setXYZ(i,u*r*0.469,v*0.686,0.442*r*Math.sqrt(1-u*u-v*v)+0.01);
+  }
+  belly.computeVertexNormals();addP(body,belly,cream);
+  addP(head,new THREE.SphereGeometry(1,26,18),orange,0,0,0,0,0,0,0.636,0.57,0.555);
+  // 下颌和鼻梁分开塑形，嘴角随面部弧度向后收。
+  addP(head,new THREE.SphereGeometry(1,24,14),orange,0,-0.196,0.363,0,0,0,0.486,0.279,0.303);
+  const smile=[],arms=[],eyes=[];
+  for(let i=-6;i<=6;i++){
+    const u=i/6,t=u*u;
+    smile.push([0.354*u,-0.238+t*0.067,0.665-0.087*t-0.011*t*t]);
+  }
+  sculptCurve(head,ink,smile,[0.005,0.014,0.013,0.014,0.005],6);
+  for(const side of [-1,1]){
+    eyes.push(brightEye(head,side*0.323,0.071,0.452,side*0.56,0.123,0.181,false));
+    oval(head,0x9b4635,side*0.108,-0.088,0.632,0.015,0.023,0.01,-side*0.38);
+    oval(head,0xff7050,side*0.46,-0.111,0.348,0.073,0.027,0.026).rotation.y=side*0.83;
+    addP(head,new THREE.ConeGeometry(0.029,0.067,9),0xfff6de,side*0.233,-0.234,0.626,Math.PI,side*0.4,-side*0.13);
+    const arm=joint(body,side*0.356,0.267,0.043);
+    oval(arm,orange,side*0.077,-0.135,0.053,0.132,0.235,0.132,side*0.51).rotation.x=-0.36;
+    for(let i=-1;i<=1;i++){
+      oval(arm,orange,side*(0.164+0.062*i),-0.283+0.036*i,0.142,0.048,0.085,0.058,side*(0.42+0.35*i)).rotation.x=-0.578;
+    }
+    batchFigure(arm);arms.push({arm,side});
+    oval(body,orange,side*0.32,-0.335,-0.021,0.225,0.332,0.256,side*0.18);
+    const foot=plantedLeg(g,side,side*0.323,0,0.467,0.143,orange);
+    oval(foot,orange,0,0.141,0.045,0.205,0.143,0.279);
+    for(let i=-1;i<=1;i++)addP(foot,new THREE.ConeGeometry(0.055,0.139,9),0xfff4d4,0.111*i,0.074,0.313-0.037*Math.abs(i),Math.PI/2,0,-i*0.21);
+    batchFigure(foot);
+  }
+  // 尾部从腰后逐渐收细，火焰和彩色焰芯随尾端一起摆动。
+  const tail=joint(body,0,-0.272,-0.174);
+  const path=[[0,0,0],[0.09,-0.101,-0.36],[0.211,-0.153,-0.737],[0.411,0.016,-1.054],[0.523,0.44,-1.097]];
+  sculptCurve(tail,orange,path,[0.275,0.225,0.172,0.116,0.077],14);
+  sculptCurve(tail,cream,path.map(([x,y,z],i)=>[x,y-[0.135,0.106,0.093,0.059,0.012][i],z]),[0.172,0.132,0.091,0.057,0.025],9);
+  const fire=joint(tail,0.523,0.384,-1.097);
+  const hot=smat(0xff6924,{emissive:0xfe3612,emissiveIntensity:0.65});
+  sculptCurve(fire,hot,[[0,0,0],[-0.025,0.182,0],[0.02,0.336,-0.012],[0.094,0.496,-0.023],[0.04,0.719,-0.064]],
+    [0.01,0.169,0.195,0.136,0.076,0.004],12);
+  for(const side of [-1,1]){
+    sculptCurve(fire,hot,[[0,0.064,0],[side*0.104,0.203,0],[side*0.183,side>0?0.381:0.498,0]],[0.033,0.119,0.004],8);
+    sculptCurve(fire,bmat(0xffdf55),[[0,0.017,side*0.045],[-0.006,0.178,side*0.123],[0.036,0.237,side*0.156],[0.008,0.44,side*0.116]],
+      [0.008,0.124,0.088,0.003],10);
+  }
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff9a2d,opacity:0.48,transparent:true,depthWrite:false}));
+  halo.position.y=0.273;halo.scale.set(1.3,1.45,1);fire.add(halo);
+  batchFigure(tail);batchFigure(head);batchFigure(body);
+  g.userData.pose=(t,stride,phase)=>{
+    const swing=stride*Math.sin(phase);
+    stepFeet(g,0.204*swing,0.144*stride*Math.cos(phase));
+    body.position.y=0.846+0.04*Math.abs(swing)+0.014*Math.sin(t*2.7);
+    body.rotation.z=0.059*swing;
+    head.rotation.set(-0.032+Math.sin(t*2.7)*0.029,0.166*Math.sin(1.5*t)*(1-stride),0.032*Math.sin(t*1.94));
+    for(const {arm,side} of arms)arm.rotation.set(side*0.84*swing-0.19,0,side*(0.108+0.116*Math.sin(t*2.7)));
+    tail.rotation.y=-0.32+0.21*Math.sin(3.2*t);
+    fire.scale.y=1+0.09*Math.sin(12*t)+0.04*Math.cos(21*t);
+    fire.rotation.z=0.116*Math.cos(t*6);
+    for(const eye of eyes)eye.scale.y=1-0.94*Math.pow(Math.max(0,Math.cos(t*1.91+2)),180);
+    if(g.userData.fxGroup){
+      const sparks=g.userData.fxGroup;
+      sparks.scale.setScalar(0.6);
+      sparks.position.set(0.54-1.14*Math.sin(tail.rotation.y),0.51,-0.45);
+    }
+  };
+}
+
+function buildJigglypuff(g){
+  const pink=0xffafcc,rose=0xe873a2,light=0xffc1d7;
+  const body=joint(g,0,1.025,0);
+  addP(body,new THREE.SphereGeometry(1,32,22),pink,0,0,0,0,0,0,0.914,0.873,0.864);
+  const eyes=[],arms=[];
+  for(const side of [-1,1]){
+    // 弧边三角耳，粉色耳缘和内耳分层。
+    const ear=joint(body,side*0.587,0.617,0.005);
+    ear.rotation.z=-side*0.49;
+    const edge=new THREE.Shape();
+    edge.moveTo(-0.23,-0.071);edge.quadraticCurveTo(-0.24,0.103,-0.035,0.405);
+    edge.quadraticCurveTo(0,0.45,0.042,0.389);edge.quadraticCurveTo(0.31,-0.012,0.186,-0.085);
+    edge.quadraticCurveTo(0,-0.146,-0.23,-0.071);
+    addP(ear,new THREE.ExtrudeGeometry(edge,{bevelThickness:0.09,bevelSize:0.062,bevelSegments:4,depth:0.088,curveSegments:8}),pink,0,0,-0.047);
+    addP(ear,new THREE.ExtrudeGeometry(edge,{bevelThickness:0.011,bevelSize:0.009,bevelSegments:2,depth:0.019,curveSegments:7}),0x482d47,0,0.01,0.132,0,0,0,0.76,0.81,1);
+    batchFigure(ear);
+    eyes.push(brightEye(body,side*0.372,0.094,0.757,side*0.434,0.248,0.255,true));
+    oval(body,0xff749d,side*0.59,-0.113,0.652,0.097,0.038,0.02).rotation.y=side*0.72;
+    const arm=joint(g,side*0.752,0.937,0.061);
+    oval(arm,pink,side*0.143,-0.078,0.114,0.178,0.304,0.177,side*0.98).rotation.x=-0.592;
+    arms.push({arm,side});
+    // 浅色小脚从身体下缘露出，行走时左右交替落地。
+    const foot=plantedLeg(g,side,side*0.308,0.016,0.326,0.086,pink);
+    oval(foot,pink,0,0.127,0.079,0.217,0.129,0.302).rotation.y=side*0.4;
+    if(side===1){
+      // 把原装扮的麦克风握在手里。
+      const mic=joint(arm,0.245,-0.06,0.217);mic.rotation.z=-0.256;
+      addP(mic,new THREE.CylinderGeometry(0.059,0.041,0.36,14),0x443a64,0,0.036,0);
+      addP(mic,new THREE.CylinderGeometry(0.073,0.073,0.042,12),0xffc95d,0,0.188,0);
+      oval(mic,0x7c7294,0,0.314,0,0.127,0.136,0.127);
+      addP(mic,new THREE.TorusGeometry(0.125,0.012,6,16),0x4e405b,0,0.314,0,Math.PI/2);
+      batchFigure(mic);
+    }
+  }
+  // 从头顶延伸至额头的立体发卷，末端回勾。内层的玫瑰色勾出螺线。
+  const tuft=[[0,0.73,-0.436],[-0.124,0.846,-0.236],[-0.199,0.917,0.083],[-0.107,0.956,0.373],
+    [0.13,0.896,0.493],[0.208,0.737,0.584],[0.102,0.592,0.673],[-0.041,0.582,0.72],[-0.12,0.688,0.718],[-0.051,0.753,0.726],[0.047,0.701,0.723]];
+  sculptCurve(body,light,tuft,[0.109,0.178,0.228,0.251,0.221,0.19,0.163,0.123,0.077,0.038],16);
+  sculptCurve(body,rose,[[0.201,0.674,0.748],[0.112,0.568,0.8],[-0.038,0.551,0.828],[-0.121,0.654,0.82],[-0.059,0.747,0.795],[0.041,0.703,0.76]],
+    [0.005,0.018,0.023,0.016,0.004],8);
+  sculptCurve(body,0x602239,[[-0.122,-0.123,0.846],[-0.078,-0.155,0.852],[0,-0.171,0.851],[0.078,-0.155,0.852],[0.122,-0.123,0.846]],[0.005,0.018,0.018,0.005],7);
+  batchFigure(body);
+  g.userData.pose=(t,stride,phase)=>{
+    const step=stride*Math.sin(phase),lift=Math.abs(step),beat=Math.sin(2.95*t);
+    stepFeet(g,step*0.205,Math.cos(phase)*stride*0.115);
+    body.scale.y=1+0.018*beat+0.032*lift;
+    body.position.y=1.025+0.016*beat+lift*0.096;
+    body.rotation.set(0.075*stride,0.117*Math.sin(t*1.83),0.058*beat+step*0.103);
+    for(const {side,arm} of arms){
+      arm.position.y=body.position.y-0.076+side*body.rotation.z*0.73;
+      arm.rotation.set(-0.078+side*0.5*step,0,side*(0.159+0.145*Math.sin(t*3+side)));
+    }
+    for(const eye of eyes)eye.scale.y=1-0.92*Math.pow(Math.max(0,Math.sin(t*2.04)),200);
+  };
+}
+
+// 稍向下颌加宽头部，五官和花斑沿同一曲面放置。
+function shellCheeks(group,color,width,height,depth){
+  const low=SET.quality==='low'||(G.isMobile&&SET.quality!=='high');
+  const geo=new THREE.SphereGeometry(1,low?24:32,low?16:22);
+  const p=geo.attributes.position;
   for(let i=0;i<p.count;i++){
-    const y=p.getY(i);
-    p.setXYZ(i,p.getX(i)*(0.617-0.055*y),y*0.508,p.getZ(i)*0.509);
+    const v=p.getY(i);
+    p.setXYZ(i,p.getX(i)*width*(1-0.09*v),v*height,p.getZ(i)*depth*(1-0.07*v));
   }
-  face.geometry.computeVertexNormals();
-  const ears=[];
+  geo.computeVertexNormals();
+  addP(group,geo,color);
+  return (x,y)=>{
+    const v=y/height;
+    return depth*(1-0.07*v)*Math.sqrt(Math.max(0,1-(x/(width*(1-0.09*v)))**2-v*v));
+  };
+}
+function shellStroke(group,color,path,radius,steps=12){
+  const curve=new THREE.CatmullRomCurve3(path.map(([x,y,z])=>new THREE.Vector3(x,y,z)));
+  return addP(group,new THREE.TubeGeometry(curve,steps,radius,6),color);
+}
+// 上下两条轮廓一起贴合脸颊。细分横向网格使嘴角与侧脸连续。
+function shellSmile(group,surface,width,y,depth){
+  function strip(color,span,top,bottom,lift){
+    const pos=[],idx=[];
+    for(let i=0;i<=18;i++){
+      const u=i/9-1,x=span*u;
+      for(const v of [top(u),bottom(u)])pos.push(x,v,surface(x,v)+lift);
+      const j=2*i;
+      if(i)idx.push(j-2,j-1,j,j-1,j+1,j);
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);
+    geo.computeVertexNormals();addP(group,geo,color);
+  }
+  const edge=u=>y-depth*(1-u*u);
+  strip(0x502139,width,u=>y-0.023*(1-u*u),edge,0.012);
+  strip(0xff7684,width*0.57,u=>y-depth*(0.57+0.08*u*u),u=>edge(u*0.57)+0.009,0.021);
+}
+function shellEyes(head,surface,dx,y,r,iris){
+  const eyes=[];
   for(const s of [-1,1]){
-    const ear=joint(head,s*0.329,0.312,-0.092);
-    // 上下段共用截面，黑色耳尖和耳廓之间不留缝隙。
-    addP(ear,new THREE.CylinderGeometry(0.134,0.099,0.34,12),yellow,0,0.17,0);
-    addP(ear,new THREE.CylinderGeometry(0.106,0.134,0.233,12),yellow,0,0.456,0);
-    addP(ear,new THREE.ConeGeometry(0.106,0.326,12),ink,0,0.735,0);
-    ear.scale.z=0.66;batchFigure(ear);ears.push({ear,s});
-    const eye=joint(head,s*0.242,0.056,0.467);eye.rotation.y=s*0.347;
-    oval(eye,ink,0,0,0,0.086,0.092,0.043);
-    oval(eye,0xffffff,-0.021,0.036,0.037,0.03,0.03,0.015);batchFigure(eye);
-    oval(head,0xf33725,s*0.448,-0.113,0.341,0.143,0.132,0.045).rotation.y=s*0.726;
-    addP(head,new THREE.TorusGeometry(0.071,0.011,6,12,1.806),ink,s*0.056,-0.099,0.501,0.267,s*0.095,-2.474);
+    const eye=joint(head,s*dx,y,surface(dx,y)-0.009);
+    eye.rotation.set(-0.073,s*0.407,s*0.092);
+    // 共用一张眼球曲面，沿虹膜和瞳孔边界分环，避免眨眼时色块互相穿插。
+    function disk(color,x,y,w,h,z){
+      const pos=[],idx=[];
+      for(let layer=0;layer<=4;layer++)for(let i=0;i<=16;i++){
+        const a=i*Math.PI/8;
+        const u=x+w*Math.cos(a)*layer/4,v=y+h*Math.sin(a)*layer/4;
+        pos.push(u*r,v*r,z-0.04*(u*u*1.53+v*v));
+        const j=layer*17+i;
+        if(layer&&i)idx.push(j-18,j-1,j,j-18,j,j-17);
+      }
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);
+      geo.computeVertexNormals();addP(eye,geo,color);
+    }
+    disk(0xfffcf9,0,0,0.78,1,0.058);
+    disk(iris,-s*0.07,0.046,0.65,0.946,0.063);
+    disk(0x29202c,-s*0.07,0.195,0.557,0.77,0.068);
+    oval(eye,0xffffff,-0.026,0.077,0.061,0.033,0.046,0.013);
+    oval(eye,0xfff8dd,0.037,-0.061,0.058,0.016,0.018,0.009);
+    batchFigure(eye);eyes.push(eye);
+  }
+  return t=>{
+    const blink=Math.abs((t+0.8)%3.77-1.88);
+    for(const eye of eyes)eye.scale.y=clamp(blink*9,0.055,1);
+  };
+}
+function shellFoot(g,s,x,z,hip,color){
+  const leg=joint(g,x,0,z),foot=joint(g,x,0,z);
+  g.userData.limbs.push({s,leg,foot,hip,z,r:0.184});
+  petShape(leg,color,[[-1,0,0],[-0.831,0.132,0.147],[-0.56,0.159,0.164],
+    [-0.187,0.182,0.189],[0.284,0.207,0.202],[0.706,0.179,0.171],[1,0,0]],16);
+  petShape(foot,color,[[0,0.131,0.149,0.044],[0.042,0.188,0.221,0.055],
+    [0.117,0.211,0.244,0.05],[0.195,0.186,0.201,0.032],[0.254,0.119,0.126],[0.274,0,0]],16);
+  return foot;
+}
+function buildSquirtle(g){
+  const blue=0x63c9ea,brown=0xb96942,cream=0xfff3dc,ink=0x71351e;
+  const body=joint(g,0,0.894,-0.044),head=joint(body,0,0.825,0.157);
+  // 前后甲片沿不同的椭球面分区，盾纹从中央六边形连到卷边。
+  oval(body,0xffd783,0,0,0.019,0.537,0.616,0.427);
+  const shell=addP(body,new THREE.SphereGeometry(1,32,20),brown,0,0,-0.12);
+  shell.scale.set(0.579,0.632,0.483);
+  addP(body,new THREE.TorusGeometry(0.562,0.071,10,36),cream,0,0,-0.086,0,0,0,1,1.094,1);
+  const point=(a,r)=>[0.579*Math.sin(a)*r,0.632*Math.cos(a)*r,-0.12-0.483*Math.sqrt(1-r*r)];
+  const tile=[];
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3;
+    const from=point(a,0.48),to=point(a+Math.PI/3,0.48);
+    const x=(from[0]+to[0])/2,y=(from[1]+to[1])/2;
+    tile.push(from,[x,y,-0.56]);
+    shellStroke(body,ink,[0.48,0.71,0.87,0.96,0.996].map(r=>point(a,r)),0.015,9);
+  }
+  addP(body,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tile.map(p=>new THREE.Vector3(...p)),true),36,0.016,6,true),ink);
+  const belly=(x,y)=>0.019+0.427*Math.sqrt(Math.max(0,1-(x/0.537)**2-(y/0.616)**2));
+  for(const y of [-0.212,0.101]){
+    const line=[];
+    for(let i=-5;i<=5;i++){
+      const x=i*0.092,h=y+x*x*0.33;line.push([x,h,belly(x,h)]);
+    }
+    shellStroke(body,0xc68848,line,0.01);
+  }
+  shellStroke(body,0xc68848,[-0.574,-0.41,-0.213,0,0.211,0.4,0.534].map(y=>[0,y,belly(0,y)]),0.011);
+  const surface=shellCheeks(head,blue,0.666,0.61,0.607);
+  const blink=shellEyes(head,surface,0.297,0.051,0.177,0xa85438);
+  shellSmile(head,surface,0.242,-0.142,0.161);
+  const arms=[];
+  for(const s of [-1,1]){
+    oval(head,0x2e617e,s*0.058,-0.082,surface(0.058,-0.082),0.012,0.019,0.009,s*0.39);
+    oval(head,0xffac9e,s*0.428,-0.122,surface(0.428,-0.122),0.082,0.032,0.015).rotation.y=s*0.704;
+    const arm=joint(body,s*0.461,0.218,0.117);
+    oval(arm,blue,0,-0.217,0,0.172,0.328,0.169);
+    for(let j=-1;j<=1;j++)oval(arm,blue,j*0.106,-0.489+Math.abs(j)*0.036,0.031,0.069,0.117,0.079,j*0.32);
+    batchFigure(arm);arms.push({arm,s});
+    const foot=shellFoot(g,s,s*0.263,0.025,0.542,blue);
+    foot.rotation.y=s*0.24;
+    for(let j=-1;j<=1;j++)oval(foot,blue,j*0.119,0.081,0.241-Math.abs(j)*0.036,0.08,0.075,0.117);
+    batchFigure(foot);
+  }
+  // 尾巴从背甲下端伸出，沿连续的螺线逐渐增厚并卷回。
+  const tail=joint(body,0,-0.467,-0.392);
+  const arc=[[0,0,0],[0.21,-0.092,0],[0.523,-0.102,0],[0.805,0.028,0],
+    [0.858,0.271,0],[0.762,0.456,0],[0.56,0.482,0],[0.42,0.375,0],[0.46,0.246,0],[0.576,0.199,0],[0.626,0.253,0]];
+  sculptCurve(tail,blue,arc,[0.112,0.146,0.167,0.177,0.167,0.142,0.109],12);
+  oval(tail,blue,0.626,0.253,0,0.11,0.11,0.11);
+  batchFigure(tail);batchFigure(head);batchFigure(body);
+  g.userData.pose=(t,stride,phase)=>{
+    const walk=stride*Math.sin(phase),sway=Math.sin(t*2.24);
+    stepFeet(g,walk*0.196,stride*Math.cos(phase)*0.151);
+    body.position.y=0.894+Math.abs(walk)*0.054+sway*0.011;
+    body.rotation.set(0.091*stride,-0.079*walk,0.055*walk);
+    head.rotation.set(-0.063+0.018*sway,0.126*Math.sin(t*1.514)*(1-stride),0.054*Math.cos(t*1.7));
+    for(const {arm,s} of arms)arm.rotation.set(-0.315+s*walk*0.81,0,s*(0.706+0.049*sway+stride*0.24));
+    tail.rotation.set(-0.104,1.025+0.135*sway+walk*0.139,0.068+0.097*Math.cos(t*2.24));
+    blink(t);
+  };
+}
+function buildBulbasaur(g){
+  const mint=0x5bc9b1,spot=0x147875,ivory=0xfff8db;
+  const body=joint(g,0,0.687,-0.105),head=joint(body,0,0.246,0.713);
+  oval(body,mint,0,0,0,0.586,0.521,0.838);
+  const surface=shellCheeks(head,mint,0.76,0.549,0.559);
+  const blink=shellEyes(head,surface,0.355,0.012,0.163,0xe72b4e);
+  shellSmile(head,surface,0.299,-0.172,0.157);
+  // 不同大小的斑纹沿额头、耳根与两侧分布。
+  function marking(x,y,w,h,tilt){
+    const patch=oval(head,spot,x,y,surface(x,y)-0.008,w,h,0.025);
+    patch.rotation.set(-Math.asin(y/0.55),x*1.14,tilt);
+  }
+  marking(-0.076,0.308,0.095,0.121,0.36);
+  marking(0.114,0.236,0.081,0.059,0.28);
+  marking(0.244,0.387,0.074,0.045,-0.41);
+  for(const s of [-1,1]){
+    marking(s*0.585,0.072,0.063,0.104,s*0.56);
+    marking(s*0.53,-0.116,0.056,0.04,s*0.56);
+    oval(head,spot,s*0.057,-0.106,surface(0.057,-0.106),0.011,0.022,0.009,s*0.42);
+    addP(head,new THREE.ConeGeometry(0.039,0.096,9),ivory,s*0.209,-0.226,surface(0.209,-0.226)+0.016,Math.PI+0.36,0,s*0.118);
+    const ear=joint(head,s*0.454,0.281,-0.041);ear.rotation.z=-s*0.5;
+    const tip=new THREE.CylinderGeometry(0.046,0.237,0.441,16);
+    addP(ear,tip,mint,0,0.139,0,0,0,0,1,1,0.76);
+    oval(ear,mint,0,0.353,0,0.047,0.037,0.036);
+    oval(ear,spot,0,0.166,0.076,0.091,0.138,0.034).rotation.x=-0.355;
+    batchFigure(ear);
+    oval(body,spot,s*0.533,0.176,-0.103,0.035,0.078,0.137,-s*0.36);
+    oval(body,spot,s*0.477,0.078,-0.464,0.03,0.09,0.088).rotation.y=s*0.48;
     for(const d of [-1,1]){
-      const foot=plantedLeg(g,s*d,s*(d===1?0.246:0.29),d===1?0.368:-0.461,0.554,d===1?0.132:0.173,yellow);
-      oval(foot,yellow,0,0.103,0.043,0.143,0.103,0.183);
-      for(let j=-1;j<=1;j++)oval(foot,yellow,j*0.076,0.063,0.179-Math.abs(j)*0.017,0.052,0.056,0.083);
+      const foot=shellFoot(g,s*d,s*0.339,d===1?0.322:-0.601,0.629,mint);
+      foot.rotation.y=s*0.168;
+      for(let j=-1;j<=1;j++){
+        addP(foot,new THREE.ConeGeometry(0.059,0.138,9),ivory,j*0.104,0.074,0.267-Math.abs(j)*0.029,1.93,j*0.282);
+      }
       batchFigure(foot);
     }
   }
-  oval(head,ink,0,-0.044,0.508,0.044,0.026,0.021);
-  const tail=joint(body,0,0.063,-0.677);
-  tail.scale.set(0.852,0.96,1);
-  // 闪电尾由连续的折线挤出，朝后方斜伸，侧面和背面均能看到轮廓。
-  const outline=new THREE.Shape();
-  outline.moveTo(0.088,0.161);
-  for(const [x,y] of [[0.32,0.383],[0.145,0.518],[0.499,0.785],[0.294,0.936],
-    [1.107,1.381],[1.263,1.009],[0.722,0.869],[0.869,0.712],[0.417,0.486],
-    [0.516,0.364],[0.202,0.088]])outline.lineTo(x,y);
-  outline.closePath();
-  addP(tail,new THREE.ExtrudeGeometry(outline,{depth:0.109,bevelThickness:0.018,bevelSize:0.018,bevelSegments:2}),yellow,0,0,-0.055);
-  padded(tail,brown,0.091,0.09,0,0.173,0.373,0.163,0.033).rotation.z=-0.79;
-  batchFigure(tail);batchFigure(head);batchFigure(body);
+  // 闭合花苞由六片互相咬合的弧面组成。每片有中脊、两侧凹折和向内收拢的尖端。
+  const bud=joint(body,0,0.191,-0.365);
+  const profile=[[0,0.28],[0.113,0.516],[0.234,0.601],[0.359,0.644],[0.497,0.657],
+    [0.671,0.623],[0.813,0.551],[0.934,0.431],[1.093,0.272],[1.223,0.169],[1.334,0.123],[1.401,0.077],[1.423,0]];
+  for(let k=0;k<6;k++){
+    const pos=[],idx=[],n=10;
+    for(let i=0;i<profile.length;i++){
+      const [h,r]=profile[i];
+      for(let j=0;j<=n;j++){
+        const a=(k+j/n)*Math.PI/3+h*0.24;
+        const radial=r*(0.931+0.128*Math.sin(j/n*Math.PI));
+        pos.push(Math.sin(a)*radial+Math.pow(h*0.69,6)*0.066,h,Math.cos(a)*radial-h*h*0.071);
+        const u=i*(n+1)+j;
+        if(i&&j)idx.push(u-n-2,u-n-1,u-1,u-n-1,u,u-1);
+      }
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+    addP(bud,geo,[0x82be41,0x6ab23d,0x73bb3b][k%3]);
+    // 萼片的叶尖向外翘起，中央叶脉比两侧高。
+    const leaf=new THREE.SphereGeometry(1,12,8),lp=leaf.attributes.position;
+    for(let i=0;i<lp.count;i++){
+      const u=lp.getX(i),v=lp.getY(i),z=lp.getZ(i);
+      lp.setXYZ(i,u*(0.273-0.167*z),0.215+0.112*z+0.102*z*z+0.084*v-0.048*Math.abs(u),0.496+z*0.313);
+    }
+    leaf.computeVertexNormals();
+    addP(bud,leaf,k%2?0x3d984a:0x52a845,0,0,0,0,k*Math.PI/3+0.205);
+  }
+  const baseGreen=new THREE.Color(0x226e3d),tipGreen=new THREE.Color(0xbbde4e);
+  petTint(bud,(color,x,h)=>{
+    color.lerp(baseGreen,clamp(0.58-h*0.9,0,0.58));
+    color.lerp(tipGreen,clamp((h-0.67)*0.71,0,0.53));
+  });
+  batchFigure(head);batchFigure(body);
   g.userData.pose=(t,stride,phase)=>{
-    const run=Math.sin(phase)*stride;
-    stepFeet(g,run*0.187,Math.cos(phase)*stride*0.153);
-    body.position.y=0.675+Math.abs(run)*0.038+Math.sin(t*2.6)*0.009;
-    head.rotation.set(0.073*stride,0.082*Math.sin(t*1.46)*(1-stride),run*0.055);
-    for(const {ear,s} of ears)ear.rotation.set(-0.153-stride*0.463,0,-s*(0.534+0.073*Math.sin(t*2.13+s)+run*0.057));
-    tail.rotation.set(-0.088-run*0.057,0.823+0.119*Math.sin(t*3.321),0.054*run);
+    const run=stride*Math.sin(phase),breath=Math.sin(t*2.13);
+    stepFeet(g,run*0.153,stride*Math.cos(phase)*0.123);
+    body.position.y=0.687+Math.abs(run)*0.047+0.012*breath;
+    body.rotation.set(-0.036*run,-0.062*run,0.047*run);
+    head.rotation.set(-0.107+0.037*breath+0.062*run,0.107*Math.sin(t*1.384)*(1-stride),-0.05*run);
+    bud.rotation.set(-0.091+0.047*Math.sin(t*2.13-0.69)+0.08*run,0,-0.062*run+0.03*breath);
+    blink(t);
   };
 }
-function buildCharmander(g){
-  const o=smat(0xf97316),cr=smat(0xfef3c7);
-  oval(g,o,0,0.937,0,0.477,0.748,0.437);
-  oval(g,cr,0,0.896,0.286,0.344,0.496,0.209);
-  addP(g,new THREE.SphereGeometry(0.42,12,10),o,0,1.85,0.06,0,0,0,1.05,0.95,1);
-  addP(g,new THREE.SphereGeometry(0.22,8,6),o,0,1.76,0.42,0,0,0,1,0.8,1.1);
-  addEyes(g,1.96,0.428,0.182,0x156797,0.075);
-  animalLimbs(g,o);
-  addP(g,new THREE.ConeGeometry(0.2,0.9,7),o,0,1.1,-0.62,-0.95);
-  addP(g,new THREE.SphereGeometry(0.22,8,6),smat(0xfb923c,{emissive:0xea580c,emissiveIntensity:0.6}),0,1.35,-1.02,0,0,0,1,1.3,1);
-  addP(g,new THREE.ConeGeometry(0.14,0.42,6),smat(0xfde047,{emissive:0xf59e0b,emissiveIntensity:0.7}),0,1.65,-1.02);
+
+// 按高度、横向半径、纵向半径、纵向偏移和横向偏移放样；相邻截面共享顶点，避免硬折线。
+function petShape(parent,color,rows,sides=16){
+  const compact=SET.quality==='low'||(G.isMobile&&SET.quality!=='high');
+  const n=compact?Math.max(8,Math.floor(sides*0.72)):sides;
+  const geo=new THREE.BufferGeometry(),pos=[],idx=[];
+  rows.forEach(([y,w,d,z=0,x=0],j)=>{
+    for(let i=0;i<n;i++){
+      const a=2*Math.PI*i/n;
+      pos.push(x+Math.sin(a)*w,y,z+Math.cos(a)*d);
+      if(!j)continue;
+      const b=(j-1)*n+i,c=(j-1)*n+(i+1)%n;
+      idx.push(b,c,b+n,b+n,c,c+n);
+    }
+  });
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setIndex(idx);geo.computeVertexNormals();
+  return addP(parent,geo,color);
 }
-function buildSquirtle(g){
-  const b=smat(0x60a5fa),sh=smat(0x9a6b3f),rim=smat(0xfacc15),cr=smat(0xfef3c7);
-  oval(g,b,0,0.95,0,0.461,0.71,0.392);
-  oval(g,cr,0,0.92,0.25,0.347,0.497,0.216);
-  addP(g,new THREE.SphereGeometry(0.56,12,10),sh,0,1.02,-0.28,0,0,0,1.05,1.05,0.65);
-  addP(g,new THREE.CylinderGeometry(0.57,0.57,0.12,12),rim,0,1.02,-0.28,Math.PI/2,0,0,1,1,0.65);
-  addP(g,new THREE.SphereGeometry(0.44,12,10),b,0,1.85,0.06,0,0,0,1.05,0.92,1);
-  addEyes(g,1.94,0.452,0.17,0x61300f,0.075);
-  addP(g,new THREE.SphereGeometry(0.05,6,5),b,0,1.78,0.46);
-  animalLimbs(g,b);
-  addP(g,new THREE.ConeGeometry(0.16,0.55,6),b,0,0.95,-0.72,-0.7);
-  addP(g,new THREE.SphereGeometry(0.15,8,6),b,0,1.2,-0.92);
+// 在关节合批后给毛色添加明暗渐变，不增加贴图或绘制批次。
+function petTint(group,paint){
+  batchFigure(group);
+  const m=group.children.find(o=>o.isMesh);
+  const {position:p,color:c}=m.geometry.attributes;
+  const v=new THREE.Color();
+  for(let i=0;i<p.count;i++){
+    v.fromBufferAttribute(c,i);
+    paint(v,p.getX(i),p.getY(i),p.getZ(i));
+    c.setXYZ(i,v.r,v.g,v.b);
+  }
+}
+function petPaws(g,color,fox){
+  for(const s of [-1,1])for(const d of [-1,1]){
+    const back=d<0,x=s*(back?0.267:0.236),z=back?-0.418:0.325;
+    const leg=joint(g,x,0,z),foot=joint(g,x,0,z),r=back?0.185:0.137;
+    g.userData.limbs.push({s:s*d,leg,foot,hip:fox?0.674:0.595,z,r});
+    // 肩胛和髋部饱满，脚踝稍窄。保留 stepFeet 对地形高度和对角步态的计算。
+    const thigh=back?0.188:0.135;
+    petShape(leg,color,[
+      [-1,0,0],[-0.92,0.078,0.08],[-0.71,0.095,0.104],[-0.482,0.109,0.112],
+      [-0.245,thigh*0.825,thigh*0.853,back?0.021:0],[0.055,thigh*0.991,thigh*1.09,back?0.045:0],
+      [0.33,thigh,thigh*1.167,back?0.044:0],[0.617,thigh*0.898,thigh],[0.87,thigh*0.72,thigh*0.696],[1,0,0]
+    ],14);
+    const paw=addP(foot,new THREE.SphereGeometry(1,24,12),color,0,0.094,0.041);
+    const p=paw.geometry.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),z=p.getZ(i),y=p.getY(i);
+      const crease=Math.exp(-((Math.abs(x)-0.247)**2)/0.004)*Math.max(0,z-0.47);
+      p.setXYZ(i,x*(0.139+0.01*z),Math.max(-0.094,y*(0.116-0.029*z)-0.031*crease),z*0.186-0.053*crease);
+    }
+    paw.geometry.computeVertexNormals();
+    foot.rotation.y=s*0.071;
+  }
+}
+function quadEyes(head,s,fox){
+  const ink=0x2d1b23;
+  const eye=joint(head,s*(fox?0.23:0.249),fox?0.017:0.044,fox?0.435:0.469);
+  eye.rotation.y=s*(fox?0.422:0.34);
+  eye.scale.x=fox?1.06:1;
+  const h=fox?0.137:0.098;
+  addP(eye,new THREE.SphereGeometry(1,16,12),ink,0,0,0,0,0,0,0.093,h,0.046);
+  oval(eye,0xfffdf0,-0.021,h*0.384,0.04,0.032,0.033,0.014);
+  oval(eye,0xffe2b9,0.038,-h*0.304,0.039,0.012,0.012,0.008);
+  const iris=new THREE.Color(fox?0xb7581d:0x864328);
+  petTint(eye,(c,x,y)=>{if(c.r<0.1)c.lerp(iris,Math.max(0,-y/h)*0.96);});
+  return eye;
+}
+function quadSmile(head,y,z){
+  const path=[];
+  for(let i=-6;i<=6;i++){
+    const x=i/6;
+    path.push(new THREE.Vector3(x*0.113,y-0.028*Math.sin(Math.abs(x)*3.03),z-0.012*x*x));
+  }
+  addP(head,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path),18,0.01,6),0x58212a);
+}
+function petStride(g,body,head,ears,eyes,tail,fox){
+  const height=body.position.y;
+  g.userData.pose=(t,stride,phase)=>{
+    const run=Math.sin(phase)*stride,sway=Math.sin(t*2.5),idle=1-stride;
+    stepFeet(g,run*(fox?0.221:0.189),Math.cos(phase)*stride*0.154);
+    body.position.y=height+Math.abs(run)*0.037+sway*0.011;
+    body.rotation.set(0.022*sway*idle,0.048*run,0.022*run);
+    head.rotation.set(0.073*stride+0.016*Math.sin(t*1.9),0.118*Math.sin(t*1.46)*idle,run*0.053+0.046*idle*Math.sin(t*1.624));
+    const blink=1-0.936*Math.max(0,1-Math.abs((t+0.79)%3.97-2.42)*9.2);
+    for(const eye of eyes)eye.scale.y=blink;
+    for(const {ear,s} of ears){
+      const twitch=0.18*Math.pow(Math.max(0,Math.cos(t*2.92+s)),18);
+      ear.rotation.set(-0.158-stride*0.422-twitch,0.13*s,-s*((fox?0.539:0.471)+0.072*Math.sin(t*2.12+s)+run*0.06+twitch));
+    }
+    if(fox)tail.rotation.set(-0.596-0.117*stride+0.074*sway,0.046,0.184*Math.sin(t*3.1)+0.105*run-0.383);
+    else tail.rotation.set(-0.062-run*0.057,0.737+0.108*Math.sin(t*3.321),0.054*run);
+  };
+}
+function buildPikachu(g){
+  const yellow=0xffce20,ink=0x2c2031,brown=0x864530;
+  const body=joint(g,0,0.688,-0.046),head=joint(body,0,0.419,0.587);
+  const ears=[],eyes=[];
+  const fur=addP(body,new THREE.SphereGeometry(1,32,24),yellow);
+  const q=fur.geometry.attributes.position;
+  for(let i=0;i<q.count;i++){
+    const z=q.getZ(i),y=q.getY(i),hip=1+0.105*Math.max(0,-z);
+    q.setXYZ(i,q.getX(i)*0.477*hip,0.457*y*hip+0.025*z,0.77*z);
+  }
+  fur.geometry.computeVertexNormals();
+  // 两道背纹直接贴合背部曲率，从脊线向体侧渐收。
+  for(const z of [-0.444,-0.218]){
+    const v=[],idx=[];
+    for(let i=0;i<=24;i++){
+      const a=(i-12)*0.11,w=0.061*Math.sqrt(Math.max(0,1-Math.pow((i-12)/12,4)));
+      for(const delta of [-w,0,w]){
+        const p=(z+delta)/0.77,k=Math.sqrt(1-p*p)*(1-0.105*p);
+        v.push(Math.sin(a)*0.481*k,Math.cos(a)*0.461*k+0.025*p,p*0.77);
+      }
+      if(i)for(const b of [i*3-3,i*3-2])idx.push(b,b+1,b+3,b+1,b+4,b+3);
+    }
+    const band=new THREE.BufferGeometry();
+    band.setAttribute('position',new THREE.Float32BufferAttribute(v,3));band.setIndex(idx);band.computeVertexNormals();
+    addP(body,band,brown);
+  }
+  const face=addP(head,new THREE.SphereGeometry(1,36,24),yellow);
+  const p=face.geometry.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const y=p.getY(i),cheek=Math.exp(-((y+0.325)**2)*10);
+    p.setXYZ(i,p.getX(i)*(0.604+0.044*cheek-0.028*y),y*0.518,p.getZ(i)*(0.507+0.014*cheek));
+  }
+  face.geometry.computeVertexNormals();
+  for(const s of [-1,1]){
+    const ear=joint(head,s*0.316,0.303,-0.086);
+    petShape(ear,yellow,[[0,0.09,0.063],[0.098,0.118,0.077],[0.278,0.136,0.085],
+      [0.411,0.136,0.082],[0.517,0.128,0.077],[0.592,0.119,0.073]]);
+    petShape(ear,ink,[[0.592,0.119,0.073],[0.68,0.101,0.064],[0.794,0.072,0.047,0.007],
+      [0.878,0.039,0.029,0.023],[0.92,0,0,0.035]]);
+    const amber=new THREE.Color(0xff9f00);
+    petTint(ear,(c,x,y,z)=>{if(c.g>0.4)c.lerp(amber,Math.max(0,z)*3.8);});
+    ears.push({ear,s});eyes.push(quadEyes(head,s,false));
+    addP(head,new THREE.SphereGeometry(1,20,14),0xf72c23,s*0.466,-0.125,0.346,0.152,s*0.72,0,0.149,0.134,0.043);
+  }
+  oval(head,ink,0,-0.048,0.519,0.042,0.026,0.023);
+  quadSmile(head,-0.133,0.507);
+  const tail=joint(body,0.016,0.032,-0.641);
+  tail.scale.set(0.864,0.938,1);
+  // 用带圆角的整条折线取代棱角突出的拼接块，尾根和尾尖各有独立色阶。
+  const path=new THREE.Shape();
+  const pts=[[-0.088,0.014],[0.293,0.377],[0.147,0.506],[0.499,0.781],[0.286,0.933],
+    [1.116,1.373],[1.276,0.979],[0.739,0.845],[0.879,0.699],[0.415,0.473],
+    [0.524,0.352],[0.046,-0.093]];
+  pts.forEach(([x,y],i)=>{
+    const [u,v]=pts[(i+pts.length-1)%pts.length],[a,b]=pts[(i+1)%pts.length];
+    path[i?'lineTo':'moveTo'](x+(u-x)*0.075,y+(v-y)*0.075);
+    path.quadraticCurveTo(x,y,x+(a-x)*0.075,y+(b-y)*0.075);
+  });
+  path.closePath();
+  const bolt=new THREE.ExtrudeGeometry(path,{depth:0.102,bevelThickness:0.028,bevelSize:0.024,bevelSegments:3,curveSegments:3});
+  const tp=bolt.attributes.position,tc=[],base=new THREE.Color(brown),gold=new THREE.Color(0xffbb12),tip=new THREE.Color(0xffe455);
+  const color=new THREE.Color();
+  for(let i=0;i<tp.count;i++){
+    const x=tp.getX(i),y=tp.getY(i);
+    color.copy(gold).lerp(tip,clamp((x+y-1.12)*0.9,0,1));
+    color.lerp(base,clamp((0.643-x-y)*5,0,1));
+    tc.push(color.r,color.g,color.b);
+  }
+  bolt.setAttribute('color',new THREE.Float32BufferAttribute(tc,3));
+  addP(tail,bolt,smat(0xffffff,{vertexColors:true}),0,0,-0.051);
+  const amber=new THREE.Color(0xff9b0b);
+  petTint(head,(c,x,y)=>{if(c.g>0.41)c.lerp(amber,Math.max(0,-y)*0.83);});
+  petTint(body,(c,x,y)=>{if(c.g>0.41)c.lerp(amber,Math.max(0,-y));});
+  petPaws(g,yellow,false);
+  petStride(g,body,head,ears,eyes,tail,false);
 }
 function buildEevee(g){
-  const br=smat(0xa16207),cr=smat(0xfde68a),dk=smat(0x78350f);
-  oval(g,br,0,0.931,0,0.401,0.594,0.51);
-  fourLegs(g,dk,0.255);
-  for(let i=0;i<9;i++){const a=i/9*Math.PI*2;oval(g,cr,Math.cos(a)*0.36,1.34,Math.sin(a)*0.32,0.194,0.21,0.195);}
-  addP(g,new THREE.SphereGeometry(0.45,12,10),br,0,1.9,0.08,0,0,0,1.05,0.94,1);
-  addP(g,new THREE.SphereGeometry(0.18,8,6),cr,0,1.78,0.48,0,0,0,1,0.8,1);
-  addEyes(g,1.98,0.48,0.18,0x3b1d0b,0.08);
-  [-0.22,0.22].forEach(x=>addP(g,new THREE.ConeGeometry(0.15,0.65,5),br,x,2.45,0,0,0,x>0?-0.22:0.22));
-  oval(g,cr,0,1.18,-0.72,0.37,0.41,0.442);
+  const fur=0xc4763d,cream=0xffe1ab,shade=0xab5d34,ink=0x321e26;
+  const body=joint(g,0,0.776,-0.049),head=joint(body,0,0.604,0.505);
+  const ears=[],eyes=[];
+  addP(body,new THREE.SphereGeometry(1,24,16),fur,0,-0.012,0,0,0,0,0.435,0.413,0.728);
+  // 一体围脖包住颈部，双层绒毛向下、向外舒展。
+  const collar=joint(body,0,0.146,0.318);
+  collar.rotation.x=0.178;
+  const fluff=[[0,0.072,0.09],[0.085,0.181,0.127],[0.207,0.174,0.127,0.033],[0.32,0.103,0.089,0.074],[0.382,0.048,0.045,0.109],[0.431,0,0,0.16]];
+  addP(collar,new THREE.SphereGeometry(1,20,14),cream,0,0,0,0,0,0,0.543,0.31,0.51);
+  for(let i=0;i<13;i++){
+    const a=i*2*Math.PI/13,bib=Math.max(0,Math.cos(a));
+    const tuft=petShape(collar,cream,fluff,10);
+    tuft.position.set(0.36*Math.sin(a),0.077,0.326*Math.cos(a));
+    tuft.rotation.set(2.453+bib*0.387+0.11*Math.sin(i*1.69),a,0.191*Math.sin(i*1.4),'YXZ');
+    tuft.scale.set(1.056,0.891+bib*0.119+Math.cos(i*2.5)*0.133,1.122);
+  }
+  for(const s of [-1,1]){
+    const lock=petShape(collar,0xffeabc,fluff,10);
+    lock.position.set(s*0.304,0.148,0.104);
+    lock.rotation.set(2.035,s*1.422,0.332,'YXZ');
+  }
+  const honey=new THREE.Color(0xe29c54);
+  petTint(collar,(c,x,y,z)=>c.lerp(honey,clamp(-y*0.885+Math.max(0,-z)*0.136,0,0.5)));
+  const face=addP(head,new THREE.SphereGeometry(1,32,22),fur);
+  const p=face.geometry.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const y=p.getY(i);
+    p.setXYZ(i,p.getX(i)*(0.548-0.028*y+0.042*Math.exp(-((y+0.361)**2)*16)),y*0.487,p.getZ(i)*0.482);
+  }
+  face.geometry.computeVertexNormals();
+  const lockShape=[[0,0.044,0.066],[0.083,0.109,0.076],[0.16,0.092,0.054,0.01],[0.261,0,0,0.071]];
+  for(const s of [-1,1]){
+    // 叶片状长耳内层沿耳缘收尖，正反面保持厚度。
+    const ear=joint(head,s*0.243,0.316,-0.095);
+    petShape(ear,fur,[[0,0.084,0.061],[0.116,0.139,0.08],[0.253,0.183,0.092],[0.379,0.202,0.093],
+      [0.523,0.182,0.081],[0.663,0.137,0.065,0.015],[0.807,0.067,0.036,0.046],[0.903,0,0,0.078]]);
+    petShape(ear,0x57302e,[[0.066,0,0,0.072],[0.194,0.078,0.016,0.082],[0.324,0.129,0.025,0.078],
+      [0.43,0.133,0.029,0.073],[0.583,0.103,0.024,0.066],[0.691,0.068,0.018,0.071],[0.822,0,0,0.084]]);
+    const rose=new THREE.Color(0xd98266),sienna=new THREE.Color(0x9b4f24);
+    petTint(ear,(c,x,y)=>{if(c.r<0.15)c.lerp(rose,Math.max(0,0.761-y));else c.lerp(sienna,y*0.52);});
+    ears.push({s,ear});
+    eyes.push(quadEyes(head,s,true));
+    // 面颊向后过渡到两撮侧毛。
+    for(let j=0;j<2;j++){
+      const lock=petShape(head,fur,lockShape,10);
+      lock.position.set(s*0.363,-0.169+j*0.122,0.035);
+      lock.rotation.set(-0.467,0,-s*(2.022-j*0.446));
+      lock.scale.set(1,0.957-j*0.108,2.089);
+    }
+    oval(head,0xd98949,s*0.057,-0.148,0.431,0.135,0.105,0.078);
+  }
+  for(let i=-1;i<=1;i++){
+    const bang=petShape(head,0xcd7f45,lockShape,12);
+    bang.position.set(i*0.101,0.393,-0.021);
+    bang.rotation.set(0.121,0,-0.489*i+0.149);
+    bang.scale.set(1.114,i===0?0.705:0.531,1.689);
+  }
+  oval(head,ink,0,-0.088,0.506,0.047,0.029,0.029);
+  quadSmile(head,-0.147,0.507);
+  const cinnamon=new THREE.Color(0xae5230);
+  petTint(head,(c,x,y)=>{if(c.r>0.5&&c.g<0.28)c.lerp(cinnamon,Math.max(0,-y)*0.86);});
+  // 尾巴由细根向后扬起，尾尖毛色沿轮廓交错，随步态摆动。
+  const tail=joint(body,0,-0.021,-0.55);
+  const brush=petShape(tail,fur,[[0,0.093,0.123],[0.168,0.153,0.18,-0.128],
+    [0.344,0.261,0.256,-0.227],[0.53,0.347,0.342,-0.277],[0.692,0.379,0.368,-0.278],
+    [0.844,0.371,0.342,-0.264],[0.958,0.326,0.298,-0.243],[1.12,0.223,0.209,-0.207],
+    [1.23,0.123,0.121,-0.162],[1.328,0.051,0.054,-0.103],[1.386,0,0,-0.049]],24);
+  const bp=brush.geometry.attributes.position;
+  for(let i=0;i<bp.count;i++){
+    const y=bp.getY(i),a=Math.atan2(bp.getX(i),bp.getZ(i)+0.264);
+    if(Math.abs(y-0.844)<0.01)bp.setY(i,y+0.065*Math.sin(7*a));
+  }
+  brush.geometry.computeVertexNormals();
+  for(const s of [-1,1]){
+    const wisp=petShape(tail,cream,lockShape,10);
+    wisp.position.set(0.107*s,1.056,-0.186);
+    wisp.rotation.set(0.09,0,-s*0.445);
+    wisp.scale.set(1.358,0.782,1.353);
+  }
+  const ivory=new THREE.Color(cream);
+  petTint(tail,(c,x,y)=>c.lerp(ivory,clamp((y-0.764)*7.213,0,1)));
+  petPaws(g,shade,true);
+  petStride(g,body,head,ears,eyes,tail,true);
 }
-function buildBulbasaur(g){
-  const gr=smat(0x86efac),dk=smat(0x15803d),bulb=smat(0x22c55e);
-  addP(g,new THREE.CapsuleGeometry(0.42,0.7,4,10),gr,0,0.9,0,Math.PI/2);
-  fourLegs(g,gr,0.42);
-  [[-0.4,0.25],[0.4,0.25],[-0.4,-0.25],[0.4,-0.25]].forEach(p=>addP(g,new THREE.SphereGeometry(0.09,7,5),dk,p[0],1.25,p[1]));
-  addP(g,new THREE.SphereGeometry(0.44,12,10),gr,0,1.22,0.62,0,0,0,1.08,0.9,1);
-  addEyes(g,1.34,0.98,0.18,0xef4444,0.085);
-  addP(g,new THREE.BoxGeometry(0.24,0.035,0.035),bmat(0x14532d),0,1.08,1.02);
-  [-0.3,0.3].forEach(x=>addP(g,new THREE.ConeGeometry(0.09,0.22,5),gr,x,1.54,0.56));
-  addP(g,new THREE.SphereGeometry(0.54,12,10),bulb,0,1.6,-0.45,0,0,0,1,0.95,1);
-  for(let i=0;i<4;i++){const a=i/4*Math.PI*2;addP(g,new THREE.ConeGeometry(0.14,0.36,5),dk,Math.cos(a)*0.42,2.02,-0.45+Math.sin(a)*0.34,0.4*Math.sin(a),0,-0.4*Math.cos(a));}
-}
-function buildJigglypuff(g){
-  const p=smat(0xfbcfe8),pk=smat(0xf9a8d4);
-  addP(g,new THREE.SphereGeometry(0.78,14,12),p,0,1.2,0,0,0,0,1,1.02,0.92);
-  addEyes(g,1.45,0.647,0.24,0x1852b8,0.131);
-  for(let i=0;i<3;i++)oval(g,pk,-0.22+i*0.22,1.95,0.18,0.244,0.196,0.22);
-  addP(g,new THREE.CylinderGeometry(0.03,0.04,0.34,5),pk,0,2.24,0.1);
-  addP(g,new THREE.SphereGeometry(0.1,8,6),pk,0,2.44,0.1);
-  addP(g,new THREE.BoxGeometry(0.24,0.045,0.045),bmat(0x9d174d),0,1.12,0.72);
-  animalLimbs(g,p,p,true);
-}
+
 function buildPsyduck(g){
   const yellow=0xffbc2d,cream=0xffe3a2,ink=0x282433;
   const body=joint(g,0,0.831,0),head=joint(body,0,0.778,0.023);
@@ -1888,6 +2387,10 @@ function buildPlayer(id){
   disposePlayer();
   const skin=SKIN_MAP[id]?id:'explorer';
   SET.skin=skin;$('currentSkin').textContent=SKIN_MAP[skin].name;
+  player=createFigure(skin);
+  scene.add(player);
+}
+function createFigure(skin){
   const g=new THREE.Group();
   g.userData.limbs=[];
   if(skin==='explorer')buildExplorer(g);
@@ -1904,11 +2407,12 @@ function buildPlayer(id){
   if(FX[skin]){
     const fg=new THREE.Group();g.add(fg);g.userData.fxGroup=fg;
     if(skin==='pikachu'){fg.position.set(0.47,0.316,-0.571);fg.scale.setScalar(0.723);}
+    if(skin==='squirtle')fg.position.set(0.42,-0.50,-0.91);
     FX[skin](fg);g.userData.fxUpdate=fg.userData.fxUpdate;
   }
   addShadow(g);
   g.userData.skin=skin;g.userData.walkT=0;
-  scene.add(g);player=g;
+  return g;
 }
 function setSkin(id){SET.skin=SKIN_MAP[id]?id:'explorer';buildPlayer(SET.skin);saveSet();}
 function animatePlayer(t,dt){
@@ -3234,7 +3738,7 @@ function showcase(t){
   if(!camera.view?.enabled||camera.view.offsetX!==offsetX||camera.view.offsetY!==offsetY)
     camera.setViewOffset(w,h,offsetX,offsetY,w,h);
   player.position.set(x,y,z);
-  player.rotation.y=-0.43+0.15*Math.sin(t*0.55);
+  player.rotation.y=-0.43+(G.previewYaw||0)+0.15*Math.sin(t*0.55);
   const distance=portrait?7.8:4.85;
   camera.position.set(x+0.32*Math.sin(t*0.23),y+1.37+distance*0.15,z+distance);
   camera.lookAt(x,y+1.22,z);
@@ -3248,7 +3752,7 @@ function loop(){
   lastFrame=now;
   const dt=Math.min(0.08,clock.getDelta()),t=clock.elapsedTime;
   if(G.mode==='menu')showcase(t);
-  if(G.mode==='playing')updatePlayer(dt);
+  if(G.mode==='playing')updatePlayer(Math.min(dt,0.05));
   if(G.mode==='challenge'||G.mode==='boss')updateChallengeTimer();
   updateWorld(t,dt);
   // 结算时环绕展示
@@ -3329,7 +3833,19 @@ function bindUI(){
     G.sourceName='发音练习';
     startLevel(0,true,true);
   };
+  let drag=null;
+  const menu=$('menuScreen');
+  menu.onpointerdown=e=>{
+    if(e.target!==menu||e.button!==0)return;
+    menu.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,angle:G.previewYaw||0};
+  };
+  menu.onpointermove=e=>{
+    if(drag?.id===e.pointerId)G.previewYaw=drag.angle+(e.clientX-drag.x)*0.016;
+  };
+  menu.onlostpointercapture=()=>{drag=null;};
   const stepSkin=step=>{
+    G.previewYaw=0;
     const i=SKINS.findIndex(item=>item.id===SET.skin);
     setSkin(SKINS[(i+step+SKINS.length)%SKINS.length].id);
   };
@@ -3451,7 +3967,42 @@ function previewImport(text,name){
   });
   show('importPreview');$('btnImpStart').disabled=false;
 }
+// 仅首次打开设置时，用同一个 WebGL 画布绘制八个装扮，之后复用小图。
+const skinPreviews=new Map();
+function previewSkins(){
+  if(skinPreviews.size)return;
+  const stage=new THREE.Scene(),cam=new THREE.OrthographicCamera(-5.8,5.8,2.9,-2.9,0.1,40);
+  const sun=new THREE.DirectionalLight(0xfff3db,1.08);
+  sun.position.set(-3,6,4);
+  stage.add(sun,new THREE.HemisphereLight(0xe8f7ff,0xffe7dd,0.97));
+  stage.background=new THREE.Color(0xf8fafc);
+  cam.position.z=8;
+  const screen=renderer.domElement,ratio=renderer.getPixelRatio();
+  const size=Math.floor(Math.min(screen.width/4,screen.height/2,160));
+  const rect=new THREE.Vector4();renderer.getViewport(rect);
+  try{
+    SKINS.forEach((s,i)=>{
+      const fig=createFigure(s.id);
+      fig.userData.shadow.visible=false;
+      if(fig.userData.fxGroup)fig.userData.fxGroup.visible=false;
+      fig.position.set((i%4-1.5)*2.9,i<4?0.223:-2.677,0);
+      fig.rotation.set(0.127,-0.491,0,'YXZ');stage.add(fig);
+    });
+    renderer.setViewport(0,0,4*size/ratio,2*size/ratio);
+    renderer.render(stage,cam);
+    SKINS.forEach((s,i)=>{
+      const cv=document.createElement('canvas');cv.width=cv.height=size;
+      cv.getContext('2d').drawImage(screen,(i%4)*size,screen.height-(i<4?2:1)*size,size,size,0,0,size,size);
+      skinPreviews.set(s.id,cv);
+    });
+  }finally{
+    stage.traverse(disposeObj);
+    renderer.setViewport(rect);
+    renderer.render(scene,camera);
+  }
+}
 function openSettings(){
+  previewSkins();
   const grid=$('themeGrid');grid.innerHTML='';grid.dataset.sel=SET.theme;
   Object.keys(THEMES).forEach(k=>{
     const t=THEMES[k],d=document.createElement('div');
@@ -3462,12 +4013,13 @@ function openSettings(){
   });
   const sg=$('skinGrid');sg.innerHTML='';sg.dataset.sel=SET.skin;
   SKINS.forEach(s=>{
-    const d=document.createElement('div');
+    const d=document.createElement('button');
     d.className='skin-card'+(s.id===SET.skin?' sel':'');
-    d.innerHTML='<span class="ico">'+s.ico+'</span><span class="nm">'+s.name+'</span><span class="tag">'+s.grp+'</span>';
+    d.innerHTML='<span class="nm">'+s.name+'</span>';
+    d.prepend(skinPreviews.get(s.id));
     d.onclick=()=>{
       sg.dataset.sel=s.id;[...sg.children].forEach(c=>c.classList.remove('sel'));d.classList.add('sel');
-      if(SET.skin!==s.id){setSkin(s.id);toast('已换装：'+s.name);}
+      if(SET.skin!==s.id){G.previewYaw=0;setSkin(s.id);toast('已换装：'+s.name);}
     };
     sg.appendChild(d);
   });
